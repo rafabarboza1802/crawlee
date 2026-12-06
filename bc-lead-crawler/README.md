@@ -11,10 +11,12 @@ It runs in GitHub's cloud: your computer and Claude do not need to be on.
 
 At about 8:15 AM Pacific, GitHub runs the weekly job (`.github/workflows/bc-weekly-leads.yml`):
 
-1. **Discover** new building permits from the public sources that are switched on (today: San Francisco).
+1. **Discover** new building permits from the public sources that are switched on (today: San Francisco and San José;
+   Sonoma County is configured but off because its open dataset stopped updating in May 2025).
 2. **Verify** each project: active, has an address, worth at least $100,000, includes our work (demolition,
    excavation, grading, sitework, utilities, concrete, paving/hardscape, clearing, hauling). Small interior remodels
-   and tiny repairs are rejected.
+   and tiny repairs are rejected. Because Best Construction holds a Class B licence (`licenseClasses` in
+   `leads.config.json`), demolition, excavation or concrete alone is rejected; with at least one more trade it is kept.
 3. **Identify** the GC, developer and owner named on the permit, and **classify** the company: approved buyer,
    competitor, small contractor, or needs review. Joint ventures are matched to the partner that runs subcontractor
    bidding. A word like "Paving" in a name is never enough to block a company; evidence is.

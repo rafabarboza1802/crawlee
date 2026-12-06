@@ -15,6 +15,12 @@ export const LeadSettingsSchema = z.object({
     minProjectValue: z.number().min(0).default(100_000),
     /** Interior-only work (our only scope is interior demolition) below this value is a small remodel: rejected. */
     minInteriorOnlyValue: z.number().min(0).default(1_000_000),
+    /**
+     * Best Construction's CSLB licence classes (owner, 2026-12-06: Class B). A Class B general building contractor may
+     * not take a contract for a single specialty trade, so demolition, excavation or concrete alone is rejected unless
+     * the job also includes another trade, or the licence list holds that specialty (C-21, C-12, C-8...) or Class A.
+     */
+    licenseClasses: z.array(z.string()).default(['B']),
     /** Bay Area priority (owner, 2026-10-23); other California counties are kept but ranked lower. */
     priorityCounties: z.array(z.string()).default(['San Francisco', 'Contra Costa', 'Alameda', 'Santa Clara', 'Sonoma', 'San Mateo']),
     /** Permit sources to run (see `npm run discover -- --list-sources` and sources.config.json). */

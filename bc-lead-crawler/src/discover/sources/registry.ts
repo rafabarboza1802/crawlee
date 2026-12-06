@@ -1,4 +1,5 @@
 import { createConfiguredSource, loadConfiguredSources } from './configured.js';
+import { SAN_JOSE_SOURCE } from './sanjose.js';
 import { SF_SOURCE } from './sf.js';
 import type { PermitSource } from './source.js';
 
@@ -25,9 +26,12 @@ export const JURISDICTIONS: Jurisdiction[] = [
     { id: 'contra-costa', county: 'Contra Costa', status: 'planned', notes: PLANNED_NOTES },
     { id: 'alameda', county: 'Alameda', status: 'planned', notes: PLANNED_NOTES },
     { id: 'san-mateo', county: 'San Mateo', status: 'planned', notes: PLANNED_NOTES },
-    { id: 'santa-clara', county: 'Santa Clara', status: 'planned', notes: PLANNED_NOTES },
+    // City of San José only (CKAN); other Santa Clara County cities have no open permit export yet.
+    { id: SAN_JOSE_SOURCE.id, county: 'Santa Clara', status: 'active', source: SAN_JOSE_SOURCE },
     { id: 'marin', county: 'Marin', status: 'planned', notes: PLANNED_NOTES },
     { id: 'solano', county: 'Solano', status: 'planned', notes: PLANNED_NOTES },
+    // Unincorporated Sonoma County: configured as `sonoma-county` in sources.config.json but disabled: checked
+    // 2026-12-06, the dataset (88ms-k5e7) has no permits after 2025-05-30. Re-enable when it is current again.
     { id: 'sonoma', county: 'Sonoma', status: 'planned', notes: PLANNED_NOTES },
     { id: 'napa', county: 'Napa', status: 'planned', notes: PLANNED_NOTES },
 ];

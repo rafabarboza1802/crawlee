@@ -19,11 +19,15 @@ const REQUIRED_FIELDS = ['permit_number', 'description', 'status', 'filed_date']
 const CONTACT_BATCH = 50;
 const CONTACT_BATCH_DELAY_MS = 300;
 
+/** DataSF statuses, plus the Accela-style statuses of other jurisdictions (e.g. Sonoma County). First match wins. */
 const STAGES: [RegExp, PermitStage][] = [
-    [/^(?:filed|filing|plan ?check|approved|triage)$/i, 'pre_construction'],
+    [/^(?:complete\w*|expired|cancel+ed|withdrawn|revoked|disapproved|denied|closed|finaled|finished|(?:plan check|review) expired)$/i, 'inactive'],
+    [
+        /^(?:filed|filing|plan ?check(?: \w+)*|approved|triage|ready for plan check|resubmittal \w+|application accepted\/in review|pre-?issue(?:\/payment due)?|payment due|paid|awaiting applicant response|waiting for other approvals)$/i,
+        'pre_construction',
+    ],
     [/^(?:issued|issuing|reinstated)$/i, 'issued'],
     [/^(?:suspend\w*|appeal|incomplete|on ?hold)$/i, 'stalled'],
-    [/^(?:complete\w*|expired|cancel+ed|withdrawn|revoked|disapproved|denied|closed)$/i, 'inactive'],
 ];
 
 export function sfStage(status: string | undefined): PermitStage {
