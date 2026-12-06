@@ -27,6 +27,31 @@ export function targetScopes(o: Opportunity): string[] {
         .filter((s, i, all) => all.indexOf(s) === i);
 }
 
+/**
+ * CSLB trade groups for the Class B "two unrelated trades" rule. Hauling is incidental and counts as no trade.
+ * `licences` are the classes that may take the trade on its own.
+ */
+const TRADE_GROUPS: { label: string; services: Service[]; licences: string[] }[] = [
+    { label: 'demolition', services: ['demolition'], licences: ['A', 'C-21'] },
+    { label: 'excavation/earthwork', services: ['excavation', 'grading', 'land_clearing', 'paving'], licences: ['A', 'C-12'] },
+    { label: 'concrete', services: ['concrete', 'retaining_walls'], licences: ['A', 'C-8'] },
+    { label: 'pavers/hardscape', services: ['pavers_hardscape'], licences: ['A', 'C-8', 'C-27', 'C-29'] },
+    { label: 'underground utilities', services: ['drainage'], licences: ['A', 'C-34', 'C-42'] },
+    { label: 'site work', services: ['site_work'], licences: ['A', 'B'] },
+    { label: 'building', services: ['remodel', 'general_construction', 'adu', 'interior_demolition'], licences: ['B'] },
+];
+
+/** Problem text when the licence classes cannot take the job (a single specialty trade), else undefined. */
+export function licenseProblem(o: Opportunity, licenseClasses: string[]): string | undefined {
+    const held = new Set(licenseClasses.map((c) => c.toUpperCase().replace(/^C(\d)/, 'C-$1')));
+    const groups = TRADE_GROUPS.filter((g) => o.services.some((s) => g.services.includes(s.service)));
+    const group = groups.length === 1 ? groups[0] : undefined;
+    if (!group) return undefined;
+    if (group.licences.some((l) => held.has(l))) return undefined;
+    const needed = group.licences.filter((l) => l !== 'A').join(' or ');
+    return `Single-trade job (${group.label}) with no other trade: a Class ${[...held].join('/')} licence cannot take it alone (needs ${needed} or Class A)`;
+}
+
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const money = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : `$${Math.round(v / 1e3)}K`);
 
@@ -93,6 +118,8 @@ export function verifyProject(o: Opportunity, settings: LeadSettings, now: Date)
     else if (scopes.every((s) => s === 'Interior demolition') && (o.estimated_value ?? 0) < settings.minInteriorOnlyValue) {
         problems.push(`Small interior remodel (interior demolition only, under ${money(settings.minInteriorOnlyValue)})`);
     }
+    const licence = scopes.length ? licenseProblem(o, settings.licenseClasses) : undefined;
+    if (licence) problems.push(licence);
     return problems;
 }
 

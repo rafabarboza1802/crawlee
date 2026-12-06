@@ -1,3 +1,28 @@
 {
-    "sources": []
+    "sources": [
+        {
+            "id": "sonoma-county",
+            "name": "Sonoma County Construction Permits (Permit Sonoma, SoCo Data)",
+            "city": "Unincorporated Sonoma County",
+            "county": "Sonoma",
+            "enabled": false,
+            "baseUrl": "https://data.sonomacounty.ca.gov",
+            "permitsDataset": "88ms-k5e7",
+            "dateColumns": [
+                "started",
+                "issued"
+            ],
+            "fields": {
+                "permitNumber": "file_number",
+                "description": "description",
+                "status": "status",
+                "permitType": "application_type",
+                "filedDate": "started",
+                "issuedDate": "issued",
+                "estimatedCost": "value",
+                "address": "address",
+                "parcel": "assessors_parcel_number"
+            }
+        }
+    ]
 }

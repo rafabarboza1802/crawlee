@@ -7,6 +7,7 @@ import { describe, expect, test } from 'vitest';
 import { EnrichConfigSchema } from '../../src/enrich/config.js';
 import type { AccountResult } from '../../src/enrich/execute.js';
 import type { PermitHistory } from '../../src/enrich/research.js';
+import type { Service } from '../../src/discover/types.js';
 import { loadCache } from '../../src/enrich/store.js';
 import { recordEnrichment, verifyContact } from '../../src/leads/contacts.js';
 import { ContactStore, LeadDatabase } from '../../src/leads/db.js';
@@ -63,6 +64,24 @@ describe('project facts', () => {
         const interior = { services: [{ service: 'interior_demolition' as const, evidence: [] }], estimated_value: 600_000 };
         expect(verifyProject(opp(interior), settings, NOW)[0]).toMatch(/Small interior remodel/);
         expect(verifyProject(opp({ ...interior, estimated_value: 4_000_000 }), settings, NOW)).toEqual([]);
+    });
+
+    test('Class B licence: demolition, excavation or concrete alone is rejected; with one more trade it is kept', () => {
+        const only = (...services: Service[]) => opp({ services: services.map((service) => ({ service, evidence: [] })) });
+        expect(settings.licenseClasses).toEqual(['B']);
+        expect(verifyProject(only('demolition', 'hauling_debris'), settings, NOW)[0]).toMatch(/Single-trade job \(demolition\).*C-21/);
+        expect(verifyProject(only('excavation', 'grading'), settings, NOW)[0]).toMatch(/Single-trade job \(excavation\/earthwork\).*C-12/);
+        expect(verifyProject(only('concrete'), settings, NOW)[0]).toMatch(/Single-trade job \(concrete\).*C-8/);
+
+        expect(verifyProject(only('demolition', 'excavation'), settings, NOW)).toEqual([]);
+        expect(verifyProject(only('demolition', 'concrete', 'hauling_debris'), settings, NOW)).toEqual([]);
+        expect(verifyProject(only('concrete', 'remodel'), settings, NOW)).toEqual([]);
+        expect(verifyProject(only('excavation', 'general_construction'), settings, NOW)).toEqual([]);
+
+        const withSpecialty = LeadSettingsSchema.parse({ licenseClasses: ['B', 'C-21'] });
+        expect(verifyProject(only('demolition'), withSpecialty, NOW)).toEqual([]);
+        expect(verifyProject(only('concrete'), withSpecialty, NOW)[0]).toMatch(/C-8/);
+        expect(verifyProject(only('concrete'), LeadSettingsSchema.parse({ licenseClasses: ['A'] }), NOW)).toEqual([]);
     });
 
     test('developer/owner: a business owner, else a developer-like permit agent, never the engineer or law firm', () => {
